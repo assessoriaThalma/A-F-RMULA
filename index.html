@@ -296,6 +296,12 @@ body.tem-video .hero h1{font-size:clamp(46px,9vw,110px)}
 body.tem-video .hero-centro{padding-top:16px;padding-bottom:72px}
 body.tem-video .rolar{display:none}
 body.vsl .apos-pitch{display:none!important}
+.player{position:relative;aspect-ratio:9/16;background:#000}
+.player video{width:100%;height:100%;object-fit:cover;display:block}
+.play-capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:0;cursor:pointer;color:#FAF7F5;background:linear-gradient(180deg,rgba(30,3,8,.15),rgba(30,3,8,.55));font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.play-capa .bola{width:84px;height:84px;border-radius:50%;background:var(--metal);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.play-capa .bola::after{content:"";margin-left:6px;border-left:24px solid var(--vinho-4,#3A0610);border-top:15px solid transparent;border-bottom:15px solid transparent}
+.play-capa[hidden]{display:none}
 .libera{animation:sobe .8s ease both}
 @keyframes sobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 footer .dados{margin-top:14px;font-size:13px;line-height:1.7;color:var(--txt-2)}
@@ -627,7 +633,8 @@ var LINKS = {
 
   // ===== Aula em vídeo (VTurb) e oferta liberada no minuto do preço =====
   var CFG = window.CONFIG || {};
-  var temVideo = !!(CFG.vturb && CFG.vturb.trim());
+  var temArquivo = !!(CFG.video && CFG.video.trim());
+  var temVideo = temArquivo || !!(CFG.vturb && CFG.vturb.trim());
   var CHAVE = "formula_oferta_liberada";
   function jaLiberado() { try { return localStorage.getItem(CHAVE) === "1"; } catch (e) { return false; } }
   function liberaOferta() {
@@ -643,6 +650,27 @@ var LINKS = {
     var slot = document.getElementById("videoSlot");
     document.getElementById("videoWrap").hidden = false;
     document.getElementById("videoAviso").hidden = false;
+    if (temArquivo) {
+      // player próprio: vídeo hospedado junto com a página
+      slot.innerHTML = '<div class="player"><video id="aula" playsinline preload="metadata" poster="' + (CFG.capa || "") + '" src="' + CFG.video + '"></video>' +
+        '<button class="play-capa" id="playCapa" type="button"><span class="bola" aria-hidden="true"></span>Toque para assistir</button></div>';
+      var va = document.getElementById("aula"), capa = document.getElementById("playCapa");
+      var POS = "formula_aula_pos";
+      capa.addEventListener("click", function () {
+        capa.hidden = true; va.controls = true;
+        try { var pos = Number(localStorage.getItem(POS)); if (pos > 10 && pos < va.duration - 5) va.currentTime = pos; } catch (e) {}
+        va.play();
+      });
+      // continuar de onde parou + eventos de retenção no pixel
+      var marcos = { 60: "1min", 300: "5min", 493: "inicio_oferta" }, enviados = {};
+      va.addEventListener("timeupdate", function () {
+        var t = va.currentTime;
+        try { if (Math.floor(t) % 5 === 0) localStorage.setItem(POS, String(t)); } catch (e) {}
+        Object.keys(marcos).forEach(function (s) {
+          if (t >= Number(s) && !enviados[s]) { enviados[s] = 1; if (window.fbq) fbq("trackCustom", "AssistiuAula", { marco: marcos[s] }); }
+        });
+      });
+    } else {
     // insere o código do VTurb e executa os scripts dele
     var tmp = document.createElement("div"); tmp.innerHTML = CFG.vturb;
     [].slice.call(tmp.childNodes).forEach(function (n) {
@@ -652,6 +680,7 @@ var LINKS = {
         sc.text = n.text; slot.appendChild(sc);
       } else { slot.appendChild(n); }
     });
+    }
     var forcar = /[?&]oferta=1/.test(location.search);
     if (!jaLiberado() && !forcar) {
       document.body.classList.add("vsl");
