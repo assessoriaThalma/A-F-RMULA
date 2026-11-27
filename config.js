@@ -1,19 +1,21 @@
 /* =========================================================
-   CONFIGURAÇÃO DA PÁGINA A FÓRMULA
+   CONFIGURAÇÃO DA AULA — A FÓRMULA
    Edite só este arquivo. Não precisa mexer no index.html.
    ========================================================= */
 window.CONFIG = {
 
-  // 1) Vídeo da aula hospedado aqui no GitHub (arquivo aula.mp4).
+  // Vídeo da aula e imagem de capa (arquivos nesta mesma pasta)
   video: "aula.mp4",
   capa: "aula-capa.jpg",
 
-  // 2) Se um dia usar o VTurb: deixe video: "" acima
-  //    e cole o código de incorporação do VTurb entre as crases abaixo.
-  vturb: ``,
+  // Segundo da aula em que o botão aparece.
+  // 731 = 12min11s, quando a Dra. fala "clicar aqui no botão embaixo".
+  segundosBotao: 731,
 
-  // 3) Em que segundo da aula a oferta (preço e botões) aparece.
-  //    682 = 11min22s, quando a Dra. fala "12 vezes de R$ 29,89".
-  segundosParaOferta: 682
+  // Para onde o botão leva (página com o valor e a condição)
+  linkBotao: "https://pay.kiwify.com.br/k5zhmtG",
+
+  // Texto do botão
+  textoBotao: "QUERO ENTRAR NA FÓRMULA"
 
 };
