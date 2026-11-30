@@ -176,7 +176,15 @@ body.liberado footer{padding-bottom:120px}
   v.src = CFG.video || "aula.mp4";
   if (CFG.capa) v.poster = CFG.capa;
   var btn2 = document.getElementById("btn2");
-  btn.href = btn2.href = CFG.linkBotao || "#";
+  // repassa o código do anúncio (utm_*) para a Kiwify, para saber qual anúncio vendeu
+  var link = CFG.linkBotao || "#";
+  try {
+    var q = new URLSearchParams(location.search), extra = new URLSearchParams();
+    q.forEach(function (val, k) { if (/^utm_|^src$|^sck$/.test(k)) extra.set(k, val); });
+    if (!extra.has("src") && extra.has("utm_content")) extra.set("src", extra.get("utm_content"));
+    if ([...extra.keys()].length) link += (link.indexOf("?") > -1 ? "&" : "?") + extra.toString();
+  } catch (e) {}
+  btn.href = btn2.href = link;
   if (CFG.textoBotao) { document.getElementById("btnTexto").textContent = CFG.textoBotao; btn2.querySelector(".txtBtn").textContent = CFG.textoBotao; }
 
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
